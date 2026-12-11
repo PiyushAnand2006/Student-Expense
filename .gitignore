@@ -1,0 +1,7 @@
+.ipynb_checkpoints/
+.remember/
+anaconda_projects/
+__pycache__/
+*.pyc
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
