@@ -1,0 +1,175 @@
+table Survey
+	lineageTag: 3f2d6dd1-bb4f-4ebf-8ce4-9606dee776b6
+
+	measure Respondents = COUNTROWS ( Survey )
+		formatString: #,0
+		lineageTag: f2c8908c-772b-45dd-a0a4-1559d2dfc795
+
+	measure 'Median Monthly Budget' = MEDIAN ( Survey[Monthly Budget] )
+		formatString: ₹#,0
+		lineageTag: 11a4de31-621a-4341-9e49-e2f4200d75d9
+
+	measure 'Median Monthly Spend' = MEDIAN ( Survey[Total Expense] )
+		formatString: ₹#,0
+		lineageTag: bb6a2667-0a81-4766-b9e7-2831e57cb3c4
+
+	measure 'Median Money Received' = MEDIAN ( Survey[Received Amount] )
+		formatString: ₹#,0
+		lineageTag: eb7f9d77-71be-4927-988b-c0102f6df707
+
+	measure 'Median Savings' = MEDIAN ( Survey[Savings] )
+		formatString: ₹#,0
+		lineageTag: cfda3f75-1fdf-4fd3-a1af-56b30fe37f44
+
+	measure '% Saving Something' = DIVIDE ( CALCULATE ( [Respondents], Survey[Savings] > 0 ), [Respondents] )
+		formatString: 0.0%
+		lineageTag: 9e31a9ad-9f18-4449-b4e4-d41578bb1d17
+
+	measure '% Often Over Budget' = DIVIDE ( CALCULATE ( [Respondents], Survey[Exceeds Budget] = "Often" ), [Respondents] )
+		formatString: 0.0%
+		lineageTag: 0e1ce6ff-988a-4913-9279-fdf7059a5d3b
+
+	column 'Respondent ID'
+		dataType: int64
+		lineageTag: 230ad1b4-2610-4d16-82ba-e59b17c523b4
+		summarizeBy: none
+		sourceColumn: respondent_id
+
+	column 'Academic Year'
+		dataType: string
+		lineageTag: ed330938-785f-425e-8b81-625ef79c4b3a
+		summarizeBy: none
+		sourceColumn: academic_year
+
+	column Accommodation
+		dataType: string
+		lineageTag: 7a68e0af-4497-4654-a0a6-d5c763c4a387
+		summarizeBy: none
+		sourceColumn: accommodation
+
+	column 'Payment Mode'
+		dataType: string
+		lineageTag: d648d005-167e-4ae9-9159-1ca87fd5245a
+		summarizeBy: none
+		sourceColumn: payment_mode
+
+	column 'Stays Under Budget'
+		dataType: string
+		lineageTag: e11a838e-a82b-4d65-bb3e-b06dcbc4fee8
+		summarizeBy: none
+		sourceColumn: under_budget
+		sortByColumn: 'Under Budget Order'
+
+	column 'Under Budget Order'
+		dataType: int64
+		isHidden
+		lineageTag: 5d92bc7d-303b-439c-be77-412374a7045d
+		summarizeBy: none
+		sourceColumn: under_budget_order
+
+	column 'Exceeds Budget'
+		dataType: string
+		lineageTag: 4d36a66e-2885-4263-a9d8-b31540d2e1a8
+		summarizeBy: none
+		sourceColumn: budget_exceed
+		sortByColumn: 'Exceed Order'
+
+	column 'Exceed Order'
+		dataType: int64
+		isHidden
+		lineageTag: af075f6a-bfe3-4413-a2cf-505160a43aff
+		summarizeBy: none
+		sourceColumn: budget_exceed_order
+
+	column 'Received Amount'
+		dataType: double
+		formatString: ₹#,0
+		lineageTag: 47886a44-f5de-41c4-af01-b8dde5e70edb
+		summarizeBy: none
+		sourceColumn: received_amount
+
+	column 'Food Expense'
+		dataType: double
+		formatString: ₹#,0
+		lineageTag: 639898fb-a629-4726-a089-1a495471b2ed
+		summarizeBy: none
+		sourceColumn: food_expense
+
+	column 'Transport Expense'
+		dataType: double
+		formatString: ₹#,0
+		lineageTag: 01de37ed-82e4-4e11-9a70-4252cec9968c
+		summarizeBy: none
+		sourceColumn: transport_expense
+
+	column 'Lifestyle Expenses'
+		dataType: double
+		formatString: ₹#,0
+		lineageTag: 33b47ed6-d2e2-4f2e-9ed8-3ac12e50cc36
+		summarizeBy: none
+		sourceColumn: lifestyle_expenses
+
+	column 'Education Expenses'
+		dataType: double
+		formatString: ₹#,0
+		lineageTag: cd3afe23-0b4d-42c9-9e2f-692f987dc721
+		summarizeBy: none
+		sourceColumn: education_expenses
+
+	column 'Other Expenses'
+		dataType: double
+		formatString: ₹#,0
+		lineageTag: a7cbdb2a-ef59-4743-b0ce-064e8ac1c298
+		summarizeBy: none
+		sourceColumn: other_expenses
+
+	column 'Housing Rent'
+		dataType: double
+		formatString: ₹#,0
+		lineageTag: a4ccf82b-0979-4bab-b6bc-d4a9fc353e76
+		summarizeBy: none
+		sourceColumn: housing_rent
+
+	column 'Monthly Budget'
+		dataType: double
+		formatString: ₹#,0
+		lineageTag: eed6ddc9-02bb-474f-87c6-05ec07d4d686
+		summarizeBy: none
+		sourceColumn: monthly_budget
+
+	column Savings
+		dataType: double
+		formatString: ₹#,0
+		lineageTag: 8b64d665-d912-44d3-aca1-5a3909a915fb
+		summarizeBy: none
+		sourceColumn: savings
+
+	column 'Total Expense'
+		dataType: double
+		formatString: ₹#,0
+		lineageTag: 52728998-a73d-4ad8-aabb-fdedf5464480
+		summarizeBy: none
+		sourceColumn: total_expense
+
+	partition Survey = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\thaku\hackathon-projects\Student Wallet_ Student Spending & Budgeting Survey\cleaned_Student Wallet & Budgeting Survey.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // one row has "inf" as received_amount: treat as missing
+				    NoInf = Table.ReplaceValue(Promoted, "inf", null, Replacer.ReplaceValue, {"received_amount"}),
+				    Typed = Table.TransformColumnTypes(NoInf, {{"received_amount", type number}, {"food_expense", type number}, {"transport_expense", type number}, {"lifestyle_expenses", type number}, {"education_expenses", type number}, {"other_expenses", type number}, {"housing_rent", type number}, {"monthly_budget", type number}, {"savings", type number}}, "en-US"),
+				    Clean = Table.ReplaceErrorValues(Typed, {{"received_amount", null}, {"food_expense", null}, {"transport_expense", null}, {"lifestyle_expenses", null}, {"education_expenses", null}, {"other_expenses", null}, {"housing_rent", null}, {"monthly_budget", null}, {"savings", null}}),
+				    WithId = Table.AddIndexColumn(Clean, "respondent_id", 1, 1, Int64.Type),
+				    WithTotal = Table.AddColumn(WithId, "total_expense", each List.Sum({[food_expense], [transport_expense], [lifestyle_expenses], [education_expenses], [other_expenses], [housing_rent]}), type number),
+				    UnderOrder = Table.AddColumn(WithTotal, "under_budget_order", each List.PositionOf({"Always", "Usually", "Sometimes", "Rarely", "I do not set a budget"}, [under_budget]) + 1, Int64.Type),
+				    ExceedOrder = Table.AddColumn(UnderOrder, "budget_exceed_order", each List.PositionOf({"Never", "Rarely", "Sometimes", "Often"}, [budget_exceed]) + 1, Int64.Type),
+				    // shorter labels so chart axes don't truncate
+				    ShortPG = Table.ReplaceValue(ExceedOrder, "PG / rented accommodation", "PG / Rented", Replacer.ReplaceValue, {"accommodation"}),
+				    ShortNoBudget = Table.ReplaceValue(ShortPG, "I do not set a budget", "No budget set", Replacer.ReplaceValue, {"under_budget"})
+				in
+				    ShortNoBudget
+
+	annotation PBI_ResultType = Table
+

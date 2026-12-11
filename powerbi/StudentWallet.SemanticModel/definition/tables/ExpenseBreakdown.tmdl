@@ -1,0 +1,42 @@
+table ExpenseBreakdown
+	lineageTag: 5d629b9a-beb3-46e9-a638-dd621d7cc380
+
+	measure 'Median Spend' = MEDIAN ( ExpenseBreakdown[Amount] )
+		formatString: ₹#,0
+		lineageTag: 6e697497-1235-4edb-adf9-76eea1ecbf26
+
+	measure 'Total Spend' = SUM ( ExpenseBreakdown[Amount] )
+		formatString: ₹#,0
+		lineageTag: 62a41051-9b71-4664-893d-afd31133cbcb
+
+	column 'Respondent ID'
+		dataType: int64
+		isHidden
+		lineageTag: f110d082-765f-413e-8e5f-647c6272dd38
+		summarizeBy: none
+		sourceColumn: respondent_id
+
+	column Category
+		dataType: string
+		lineageTag: b6617c3f-47f7-4641-8b3f-283dcb3acbef
+		summarizeBy: none
+		sourceColumn: Category
+
+	column Amount
+		dataType: double
+		formatString: ₹#,0
+		lineageTag: 6f721068-898a-4415-9024-46d574a29da9
+		summarizeBy: none
+		sourceColumn: Amount
+
+	partition ExpenseBreakdown = m
+		mode: import
+		source =
+				let
+				    Source = Table.SelectColumns(Survey, {"respondent_id", "food_expense", "transport_expense", "lifestyle_expenses", "education_expenses", "other_expenses", "housing_rent"}),
+				    Unpivoted = Table.UnpivotOtherColumns(Source, {"respondent_id"}, "Category", "Amount"),
+				    Labeled = Table.TransformColumns(Unpivoted, {{"Category", each Record.FieldOrDefault([food_expense = "Food", transport_expense = "Transport", lifestyle_expenses = "Lifestyle", education_expenses = "Education", other_expenses = "Other", housing_rent = "Housing / Rent"], _, _), type text}}),
+				    Typed = Table.TransformColumnTypes(Labeled, {{"Amount", type number}, {"respondent_id", Int64.Type}})
+				in
+				    Typed
+

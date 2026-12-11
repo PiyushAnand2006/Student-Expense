@@ -1,0 +1,4 @@
+relationship ExpenseBreakdown_Survey
+	fromColumn: ExpenseBreakdown.'Respondent ID'
+	toColumn: Survey.'Respondent ID'
+

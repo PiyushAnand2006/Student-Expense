@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "StudentWallet"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f170da42-72be-4a93-bfe4-c26789628476"
+  }
+}
